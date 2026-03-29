@@ -1,0 +1,13 @@
+apiVersion: v2
+name: blogforge
+description: BlogForge — Java multi-module blog platform on Kubernetes
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - blog
+  - java
+  - spring-boot
+  - microservices
+maintainers:
+  - name: blogforge-team

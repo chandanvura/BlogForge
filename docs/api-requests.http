@@ -1,0 +1,100 @@
+### BlogForge API — Sample Requests
+### Use with VS Code REST Client, IntelliJ HTTP Client, or curl
+
+@baseUrl = http://localhost:8080
+@postUrl = http://localhost:8081
+
+# ─── Users ────────────────────────────────────────────────────────────
+
+### Register a new user
+POST {{baseUrl}}/api/v1/users
+Content-Type: application/json
+
+{
+  "username": "janedoe",
+  "email": "jane@example.com",
+  "password": "password123",
+  "fullName": "Jane Doe",
+  "bio": "Java developer and tech blogger."
+}
+
+### Get user by ID
+GET {{baseUrl}}/api/v1/users/1
+
+### Get user by username
+GET {{baseUrl}}/api/v1/users/username/janedoe
+
+### List all users (paginated)
+GET {{baseUrl}}/api/v1/users?page=0&size=10
+
+### Update user profile
+PATCH {{baseUrl}}/api/v1/users/1
+Content-Type: application/json
+
+{
+  "fullName": "Jane Doe (Updated)",
+  "bio": "Senior Java engineer. Loves DevOps."
+}
+
+# ─── Posts ────────────────────────────────────────────────────────────
+
+### Create a draft post
+POST {{postUrl}}/api/v1/posts
+Content-Type: application/json
+
+{
+  "title": "My First Blog Post",
+  "content": "# Hello World\n\nThis is my first post on BlogForge...",
+  "excerpt": "A quick intro to BlogForge.",
+  "authorId": 1,
+  "tags": ["java", "devops"],
+  "status": "DRAFT"
+}
+
+### Publish a post
+POST {{postUrl}}/api/v1/posts
+Content-Type: application/json
+
+{
+  "title": "Running Java on Kubernetes",
+  "content": "# Java on K8s\n\nHere is how to properly configure JVM flags for containers...",
+  "excerpt": "Configure JVM flags correctly for Kubernetes pods.",
+  "authorId": 1,
+  "tags": ["java", "kubernetes", "devops"],
+  "status": "PUBLISHED"
+}
+
+### Get post by ID
+GET {{postUrl}}/api/v1/posts/1
+
+### Get post by slug
+GET {{postUrl}}/api/v1/posts/slug/running-java-on-kubernetes
+
+### List published posts
+GET {{postUrl}}/api/v1/posts?page=0&size=10
+
+### Get posts by author
+GET {{postUrl}}/api/v1/posts/author/1
+
+### Update a post (publish a draft)
+PATCH {{postUrl}}/api/v1/posts/1
+Content-Type: application/json
+
+{
+  "status": "PUBLISHED",
+  "tags": ["java", "kubernetes", "devops", "helm"]
+}
+
+### Delete a post
+DELETE {{postUrl}}/api/v1/posts/1
+
+# ─── Health checks ────────────────────────────────────────────────────
+
+### user-service health
+GET {{baseUrl}}/actuator/health
+
+### post-service health
+GET {{postUrl}}/actuator/health
+
+### user-service metrics
+GET {{baseUrl}}/actuator/metrics

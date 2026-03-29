@@ -1,0 +1,104 @@
+version: "3.9"
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  blogforge-net:
+    driver: bridge
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-blogforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blogforge}
+      POSTGRES_DB: ${POSTGRES_DB:-blogforge}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - blogforge-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-blogforge} -d ${POSTGRES_DB:-blogforge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - blogforge-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+      target: runtime
+    image: blogforge/user-service:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-blogforge}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-blogforge}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-blogforge}
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    ports:
+      - "8080:8080"
+    networks:
+      - blogforge-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: "0.5"
+
+  post-service:
+    build:
+      context: .
+      dockerfile: post-service/Dockerfile
+      target: runtime
+    image: blogforge/post-service:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-blogforge}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-blogforge}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-blogforge}
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      USER_SERVICE_URL: http://user-service:8080
+    ports:
+      - "8081:8081"
+    networks:
+      - blogforge-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: "0.5"

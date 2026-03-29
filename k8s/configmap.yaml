@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blogforge-config
+  namespace: blogforge
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-svc:5432/blogforge"
+  SPRING_REDIS_HOST: "redis-svc"
+  SPRING_REDIS_PORT: "6379"
+  # K8s internal DNS: <service>.<namespace>.svc.cluster.local
+  USER_SERVICE_URL: "http://user-service-svc.blogforge.svc.cluster.local:8080"
+  JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
